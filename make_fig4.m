@@ -57,6 +57,7 @@ B = bootstrap_joint(D, opts);
 out = struct('data',D,'stats',S,'boot',B);
 
 panelA(D, S, opts);
+panelAnew(D, S, opts);
 panelB(D, S, opts);
 panelC(S, opts);
 panelD(S, B, opts);
@@ -244,6 +245,44 @@ lab(ax, 'shoal area $A$ (m$^2$)', 'response probability', opts);
 txt(ax, 0.58, 0.90, 'true positives (attacks)', opts.colAttack, opts);
 txt(ax, 0.58, 0.18, 'false positives (flybys)', opts.colFlyby, opts);
 finish(f, opts, 'fig4A');
+end
+
+function panelAnew(D, S, opts)
+%PANEL AnEW  PNAS Fig. 4A: latency histogram with the inverse-Gaussian fit and a
+%   minimal inset of the two pooled response rates (attacks, flybys) with Wilson
+%   intervals, drawn as two dots on one horizontal 0-1 axis. Exported at the size it
+%   is printed (15.8 x 13.7 cm, scale 0.77 in the composite) so the type matches B and C.
+%   The area dependence of the rates is in SI Fig. S6A.
+opts.FIG = [15.8 15.5]; opts.fs = 30;
+[f, ax] = newfig(opts, 'A');
+set(ax, 'Position', [0.17 0.208 0.78 0.752]);
+edges = 0:1:ceil(max(S.t));
+histogram(ax, S.t, edges, 'Normalization','pdf', ...
+    'FaceColor', opts.colHist, 'EdgeColor','w', 'FaceAlpha', 1);
+tt = linspace(0.2, max(S.t), 400);
+plot(ax, tt, igpdf(tt, S.tmean, S.lam), '-', 'Color', opts.colAttack, 'LineWidth', opts.LW);
+xlim(ax, [0 20]); ylim(ax, [0 1.15*max(igpdf(tt, S.tmean, S.lam))]);
+lab(ax, 'response time $t_{(1)}$ (s)', 'density', opts);
+ia = D.attack & ~isnan(D.resp); ik = ~D.attack & ~isnan(D.resp);
+ka = sum(D.resp(ia)==1); na = sum(ia); kf = sum(D.resp(ik)==1); nf = sum(ik);
+[la, ha] = wilson(ka, na); [lf, hf] = wilson(kf, nf);
+fs = opts.fs - 9;
+ix = axes(f, 'Position', [0.55 0.64 0.38 0.25]); hold(ix,'on'); box(ix,'off');
+set(ix, 'TickDir','out', 'TickLabelInterpreter','latex', 'FontSize', fs, ...
+    'LineWidth', opts.axLW, 'YColor','none', 'Layer','top');
+plot(ix, [la ha], [2 2], '-', 'Color', opts.colAttack, 'LineWidth', 3);
+plot(ix, ka/na, 2, 'o', 'MarkerFaceColor', opts.colAttack, 'MarkerEdgeColor','w', 'MarkerSize', 12);
+plot(ix, [lf hf], [1 1], '-', 'Color', opts.colFlyby, 'LineWidth', 3);
+plot(ix, kf/nf, 1, 's', 'MarkerFaceColor', opts.colFlyby, 'MarkerEdgeColor','w', 'MarkerSize', 12);
+xlim(ix, [0 1]); ylim(ix, [0.4 2.6]); xticks(ix, [0 0.5 1]);
+xlabel(ix, 'response rate', 'Interpreter','latex', 'FontSize', fs);
+text(ix, 0.5, 2.0, 'attacks', 'Color', opts.colAttack, 'FontSize', fs, 'Interpreter','latex', ...
+    'HorizontalAlignment','right', 'VerticalAlignment','middle', 'Clipping','off', 'Units','data', ...
+    'Position',[la-0.04 2.0 0]);
+text(ix, 0.5, 1.0, 'flybys', 'Color', opts.colFlyby, 'FontSize', fs, 'Interpreter','latex', ...
+    'HorizontalAlignment','right', 'VerticalAlignment','middle', 'Clipping','off', 'Units','data', ...
+    'Position',[lf-0.04 1.0 0]);
+finish(f, opts, 'fig4A_new');
 end
 
 function panelB(D, S, opts) %#ok<INUSL>

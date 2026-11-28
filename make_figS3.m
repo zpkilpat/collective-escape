@@ -10,7 +10,7 @@
 %
 %  Fully closed-form: no solver, no data file.  ZPK 2026
 
-clear; close all; st = paper_style();  outdir = 'output';
+clear; close all; st = paper_style(); st.FIG=[22 19]; st.FSZ=26; st.LW=3.5; st.LWt=2.5;  outdir = 'output';   % standard SI panel size and type
 theta1 = 3.5678;
 col_main = [0.10 0.45 0.25];  col_ref = [0.45 0.75 0.55];
 
@@ -27,8 +27,10 @@ loglog(axA, kk, one_minus, 'o', 'Color',col_main, 'MarkerFaceColor','w', ...
 set(axA,'XScale','log','YScale','log');
 apply_axes(axA, '$N-1$', '$1 - L_\infty(N)$');
 xlim(axA,[1 2200]);  ylim(axA,[0.03 1.1]);
-text(axA, 30, 0.42, '$\sim 2/\sqrt{N\!-\!1}$', 'Interpreter','latex', ...
-     'FontSize',st.FSZ-8,'Color',col_ref);
+text(axA, 40, 0.62, '$2/\sqrt{N\!-\!1}$', 'Interpreter','latex', ...
+     'FontSize',st.FSZ-2,'Color',col_ref);
+text(axA, 2.3, 0.17, 'exact', 'Interpreter','none','FontName','Helvetica','FontWeight','bold', ...
+     'FontSize',st.FSZ-2,'Color',col_main);
 export_panel(fA, 'figS3A', outdir);
 
 %% ---- B ------------------------------------------------------------------
@@ -56,8 +58,12 @@ plot(axB, [Nh(1) Nh(end)], [1 1], ':', 'Color',st.col_ref, 'LineWidth',2);
 set(axB,'XScale','log','YScale','log');
 apply_axes(axB, '$N$', '$\max_t\,(N\!-\!1)\lambda^{(N)}(t)$');
 xlim(axB,[1.7 2200]);  ylim(axB,[0.2 150]);
-text(axB, 3, 1.35, 'tail ceiling $=1$', 'Interpreter','latex', ...
-     'FontSize',st.FSZ-12,'Color',st.col_ref);
+text(axB, 60, 1.35, 'tail max $=1$', 'Interpreter','latex', ...
+     'FontSize',st.FSZ-2,'Color',st.col_ref);
+text(axB, 30, 13, 'exact', 'Interpreter','none','FontName','Helvetica','FontWeight','bold', ...
+     'FontSize',st.FSZ-2,'Color',col_main);
+text(axB, 250, 6, 'driftless', 'Interpreter','none','FontName','Helvetica','FontWeight','bold', ...
+     'FontSize',st.FSZ-2,'Color',col_ref);
 export_panel(fB, 'figS3B', outdir);
 
 fprintf('Fig S1: C0 = %.4f at u* = %.4f  (paper quotes 1.0207, 1.30437)\n', C0, ustar);

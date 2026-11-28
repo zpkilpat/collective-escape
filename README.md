@@ -1,8 +1,8 @@
-# Social discounting enables fast and reliable collective escape
+# Social discounting can enable fast and reliable collective escape
 
 Code to reproduce every figure panel in the paper and its SI Appendix.
 
-Kilpatrick, Z. P. (2026). *Social discounting enables fast and reliable
+Kilpatrick, Z. P. (2026). *Social discounting can enable fast and reliable
 collective escape.*
 
 ---
@@ -24,13 +24,16 @@ tens of minutes for a full run. Setting `SKIP_SOLVER = true` in `run_all.m`
 loads the solver struct that the first complete run saves to
 `bayes_theta3568.mat`.
 
-MATLAB only, no toolboxes:
+MATLAB only. Every top-level script runs on base MATLAB with no toolboxes (the
+Statistics Toolbox `normcdf` and `normpdf` were replaced by local `erfc`-based
+functions in v1.2.0):
 
 ```matlab
 [~, p] = matlab.codetools.requiredFilesAndProducts('make_fig4.m');  p.Name
 ```
 
-returns `MATLAB` alone. Local functions inside scripts require R2016b or
+returns `MATLAB` alone for every top-level `.m` file. The analysis scripts in
+`si_analysis/` are different; see below. Local functions inside scripts require R2016b or
 later. `caxis` is used rather than `clim` so the code runs before R2022a.
 
 ---
@@ -69,17 +72,42 @@ struct of what they computed.
 
 | Script | Writes | Needs |
 |---|---|---|
-| `make_fig1` | Fig. 1B, C, D | nothing |
+| `make_fig1` | Fig. 1B, C (and the superseded survival-LLR panel, now unused) | nothing |
 | `make_fig2` | Fig. 2A–D **and Fig. S2C** | nothing |
-| `make_fig3` | Fig. 3A–D | `bayes` from `solve_bayes` |
-| `make_fig4` | Fig. 4A–D | Data S1 |
+| `make_fig3` | Fig. 3A, 3B (file `fig3D`), and SI Fig. S9A (file `fig3C`); `fig3B` is no longer used | `bayes` from `solve_bayes` |
+| `make_fig4` | Fig. 4A (file `fig4A_new`), 4B (`fig4C`), 4C (`fig4D`) | Data S1 |
+| `fig_model_comparison_panel` | Fig. 4D | nothing (Bayes factors from Table S3) |
 | `make_figS1` | Fig. S1A, B | nothing |
 | `make_figS2` | Fig. S2A, B | `bayes` from `solve_bayes` |
 | `make_figS3` | Fig. S3A, B | nothing |
-| `make_figS4` | Fig. S4A–C | nothing (simulation study) |
-| `make_figS5` | Fig. S5A–C | Data S1 |
+| `make_figS4` | Fig. S4A and S4C (shown as panels A and B) | nothing (simulation study) |
+| `make_figS5` | Fig. S5A, B (S5C is no longer used) | Data S1 |
 | `make_figS6` | Fig. S6A–C | Data S1 |
 | `make_figS7` | Fig. S7A–C | Data S1 and S2 |
+| `figS8_topology`, `figS8_Ksweep` | Fig. S8 | `graph_sim` |
+| `fig3E_false_response` | Fig. S9B | nothing |
+
+`compose/` holds the LaTeX/TikZ and Python sources that assemble panels into
+the multi-panel figures (panel letters, the Fig. 4B accumulator illustration,
+the standard SI panel scale). `python/make_fig1_panelD.py` draws Fig. 1D, the
+schematic of the three counts K, M and N.
+
+### SI analysis scripts (`si_analysis/`)
+
+The scripts behind SI Tables S3 to S7 and the dose-response, raw-motion, reef,
+shiner and design analyses: model comparison (`model_comparison*.m`,
+`latency_models.m`), estimator recovery (`alpha_recovery.m`), flies
+(`fly_*`), reef fish (`reef_dose_response.m`), golden shiners
+(`kuruvilla_pooling.m`), molly repeat waves (`rewaves_area*.m`), cascade
+calibration (`alarm_fit.m`, `kappa_imperfect_signal.m`), miss-term treatments
+(`finite_window.m`, `two_boundary.m`), and the design analysis
+(`identification_design.m`). They need the **Statistics and Machine Learning
+Toolbox** (`prctile`, `quantile`, `lognfit`) and data not redistributed here:
+Data S1 in the repository root, and a `data_new/` folder at the root holding the
+fly source data, the reef-fish observations of Neven et al., and the golden
+shiner loom data of Kuruvilla et al. (Dryad 10.5061/dryad.h44j0zpmp). They are
+the exact scripts that produced the numbers in the paper and were not
+re-run in this layout, so treat paths as the first thing to check.
 
 ### Solvers and model code
 

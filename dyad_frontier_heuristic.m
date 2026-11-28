@@ -94,8 +94,8 @@ end
 function S = survcf(t, mu, th)
 % Survival function.
 t = t(:);  S = ones(size(t));  ok = t > 0;  tt = t(ok);
-S(ok) = normcdf((th - mu*tt)./sqrt(2*tt)) ...
-      - exp(mu*th).*normcdf((-th - mu*tt)./sqrt(2*tt));
+S(ok) = Phi((th - mu*tt)./sqrt(2*tt)) ...
+      - exp(mu*th).*Phi((-th - mu*tt)./sqrt(2*tt));
 S = min(max(S,0),1);
 end
 
@@ -121,3 +121,8 @@ else
 end
 end
 
+
+function p = Phi(x)
+% standard normal CDF via erfc (replaces the Statistics Toolbox normcdf)
+p = 0.5*erfc(-x/sqrt(2));
+end

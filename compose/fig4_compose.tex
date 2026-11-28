@@ -1,0 +1,47 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\pl}[1]{{\fontsize{30}{30}\selectfont\bfseries #1}}
+% Panels are cropped from the shipped Fig. 4 composite (fig4_shipped.pdf) and the
+% new model comparison (fig4D_modelcomp.pdf) is placed at the same 0.58 scale, so
+% fonts match. Crop offsets are relative to the shipped PDF's CropBox
+% [0 133 705 763], whose top edge sits 5 bp below the 768 bp MediaBox top. The
+% shipped rows overlap vertically (row-2 letters sit beside row-1 x labels), so
+% row-2 crops start below those letters and stray letters are covered in white.
+%   A latency histogram (shipped B) with the response-rate plot (shipped A) as an inset
+%   B calibration of lambda_IG/Tbar (shipped C)    C alpha-hat(M) (shipped D)
+%   D model comparison (new)
+\newcommand{\crop}[4]{\includegraphics[trim=#1bp #2bp #3bp #4bp,clip]{fig4_shipped.pdf}}
+\newcommand{\wo}[4]{\fill[white] (#1,#2) rectangle (#3,#4);}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp]
+  % A: latency histogram with rate inset (regenerated, same 0.58 scale as D)
+  \node[anchor=north west,inner sep=0] at (0,0) {\includegraphics[scale=0.77]{fig4A_new.pdf}};
+  % B: calibration
+  \node[anchor=north west,inner sep=0] at (372,22) {\crop{0}{3}{350}{337}};
+  % illustration for B: M accumulators race to a common threshold, and the first crossing is the group response
+  \begin{scope}[shift={(468,44)}]
+    \draw[gray!70,line width=0.8pt,-{Latex[length=3pt]}] (0,62) -- (150,62);
+    \draw[dashed,gray!80,line width=0.9pt] (0,8) -- (150,8);
+    \node[anchor=south east,inner sep=1pt,text=gray!80!black] at (150,8) {\fontsize{13}{13}\selectfont threshold};
+    \draw[gray!55,line width=1.1pt] plot[smooth] coordinates {(0,62) (12,58) (24,55) (38,52) (50,46) (64,44) (78,38) (92,32) (108,24) (126,16) (138,11)};
+    \draw[gray!55,line width=1.1pt] plot[smooth] coordinates {(0,62) (15,56) (28,52) (40,47) (52,42) (66,36) (80,28) (96,20) (112,14) (124,9)};
+    \draw[gray!55,line width=1.1pt] plot[smooth] coordinates {(0,62) (16,53) (30,49) (44,50) (58,43) (72,40) (86,34) (100,28) (116,22)};
+    \draw[green!55!black,line width=1.9pt] plot[smooth] coordinates {(0,62) (14,55) (26,50) (36,41) (48,36) (60,24) (70,13) (74,8)};
+    \fill[green!55!black] (74,8) circle (3.2);
+    \draw[green!55!black,dotted,line width=1pt] (74,8) -- (74,62);
+    \node[anchor=north,inner sep=1pt,text=green!45!black] at (74,63) {\fontsize{13}{13}\selectfont first crossing = response};
+    \node[anchor=south west,inner sep=1pt,text=gray!60!black] at (0,6) {\fontsize{13}{13}\selectfont $M$ accumulators};
+  \end{scope}
+  % C: alpha-hat(M)
+  \node[anchor=north west,inner sep=0] at (0,374) {\crop{355}{1}{0}{327}};
+  % D: model comparison
+  \node[anchor=north west,inner sep=0] at (372,372) {\includegraphics[scale=0.77]{fig4D_modelcomp.pdf}};
+  \node[anchor=north west,inner sep=0] at (2,2)     {\pl{A}};
+  \node[anchor=north west,inner sep=0] at (374,2)   {\pl{B}};
+  \node[anchor=north west,inner sep=0] at (2,342)   {\pl{C}};
+  \node[anchor=north west,inner sep=0] at (374,342) {\pl{D}};
+\end{tikzpicture}
+\end{document}

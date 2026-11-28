@@ -39,7 +39,7 @@ export_panel(fA, 'figS1A', outdir);
 %% ---- B: frontier -------------------------------------------------------
 theta_F = linspace(0.2, 8.5, 400)';
 fB = figure('Units','centimeters','Position',[5 1 st.FIG],'Color','w');
-axB = axes(fC); hold(axB,'on');
+axB = axes(fB); hold(axB,'on');
 plot(axB, theta_F, exp(-theta_F), '-', 'Color',[0.1 0.1 0.1], 'LineWidth',st.LW);
 set(axB,'YScale','log');
 apply_axes(axB, 'detection time $\bar{T}$', 'false alarm probability $q$');

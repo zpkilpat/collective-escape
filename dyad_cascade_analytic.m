@@ -22,10 +22,10 @@ t = (dt:dt:Tmax)';
 s2 = sqrt(2*t);
 
 % ---- G(t;kappa,theta), Eq. (S6) ----------------------------------------
-G = normcdf((theta + t)./s2) - normcdf((theta - kappa + t)./s2) ...
-  - exp(-theta) * ( normcdf((-theta + t)./s2) - normcdf((-theta - kappa + t)./s2) ) ...
-  + exp(-(theta - kappa)) * normcdf((theta - kappa - t)./s2) ...
-  - exp(kappa) * normcdf((-theta - kappa - t)./s2);
+G = Phi((theta + t)./s2) - Phi((theta - kappa + t)./s2) ...
+  - exp(-theta) * ( Phi((-theta + t)./s2) - Phi((-theta - kappa + t)./s2) ) ...
+  + exp(-(theta - kappa)) * Phi((theta - kappa - t)./s2) ...
+  - exp(kappa) * Phi((-theta - kappa - t)./s2);
 
 f0 = ddm_ig(t, -1, theta).f;
 q_casc = 2 * trapz(t, f0 .* G);
@@ -33,10 +33,20 @@ q_casc = 2 * trapz(t, f0 .* G);
 % ---- C(t;kappa,theta), Eq. (S8) ----------------------------------------
 a = (theta - kappa - t)./s2;
 b = (-theta - kappa - t)./s2;
-C = (theta - kappa - t).*normcdf(a) + s2.*normpdf(a) ...
-  - exp(theta) * ( (-theta - kappa - t).*normcdf(b) + s2.*normpdf(b) );
+C = (theta - kappa - t).*Phi(a) + s2.*phi_pdf(a) ...
+  - exp(theta) * ( (-theta - kappa - t).*Phi(b) + s2.*phi_pdf(b) );
 
 f1 = ddm_ig(t, 1, theta).f;
 cascade_time = 2 * trapz(t, f1 .* max(C,0));
 end
 
+
+function p = Phi(x)
+% standard normal CDF via erfc (replaces the Statistics Toolbox normcdf)
+p = 0.5*erfc(-x/sqrt(2));
+end
+
+function p = phi_pdf(x)
+% standard normal density (replaces the Statistics Toolbox normpdf)
+p = exp(-0.5*x.^2)/sqrt(2*pi);
+end

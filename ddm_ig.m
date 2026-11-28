@@ -23,7 +23,7 @@ f(ok) = theta ./ sqrt(2*pi*SIG2*tt.^3) .* exp(-(theta - mu*tt).^2 ./ (2*SIG2*tt)
 z1 = (theta - mu*tt) ./ sqrt(SIG2*tt);
 z2 = (-theta - mu*tt) ./ sqrt(SIG2*tt);
 % exp(2 mu theta/sigma^2)*Phi(z2) evaluated in logs: stable for large theta
-S(ok) = normcdf(z1) - exp(2*mu*theta/SIG2 + log(max(normcdf(z2), realmin)));
+S(ok) = Phi(z1) - exp(2*mu*theta/SIG2 + log(max(Phi(z2), realmin)));
 S = min(max(S, 0), 1);
 
 out.f = f;
@@ -32,3 +32,8 @@ out.h = f ./ max(S, 1e-300);
 out.q = exp(-theta);          % false-alarm probability at mu = -1
 end
 
+
+function p = Phi(x)
+% standard normal CDF via erfc (replaces the Statistics Toolbox normcdf)
+p = 0.5*erfc(-x/sqrt(2));
+end

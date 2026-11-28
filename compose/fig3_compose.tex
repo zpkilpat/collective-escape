@@ -1,0 +1,17 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{graphicx}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\pl}[1]{{\fontsize{30}{30}\selectfont\bfseries #1}}
+\begin{document}
+% Single-column, two panels side by side. Both panels are placed at ONE scale
+% (0.57 of their native size: fig3A.pdf is 571 pt wide, fig3D.pdf 664 pt) so
+% that tick and axis fonts match and the panel heights agree (289 and 288 bp).
+% A survival correction (social information), B required alpha.
+\begin{tikzpicture}[x=1bp,y=-1bp]
+  \node[anchor=north west,inner sep=0] at (0,0)   {\includegraphics[scale=0.72]{fig3A.pdf}};
+  \node[anchor=north west,inner sep=0] at (336,0) {\includegraphics[scale=0.72]{fig3D.pdf}};
+  \node[anchor=north west,inner sep=0] at (2,2) {\pl{A}};
+  \node[anchor=north west,inner sep=0] at (338,2) {\pl{B}};
+\end{tikzpicture}
+\end{document}

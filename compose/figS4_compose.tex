@@ -1,0 +1,16 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{graphicx}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\pl}[1]{{\fontsize{22}{22}\selectfont\bfseries #1}}
+\begin{document}
+% SI Fig. S4 without the censoring panel: A (threshold dependence) and the old C (correlated accumulators) as B.
+\begin{tikzpicture}[x=1bp,y=-1bp]
+  \node[anchor=north west,inner sep=0] at (0,0)   {\includegraphics[trim=0 0 662bp 0,clip]{figS4_src.pdf}};
+  \node[anchor=north west,inner sep=0] at (335,0) {\includegraphics[trim=676bp 0 0 0,clip]{figS4_src.pdf}};
+  \fill[white] (335,0) rectangle (358,24);
+  \fill[white] (335,24) rectangle (345,60);
+  \fill[white] (326,6) rectangle (335,50);
+  \node[anchor=north west,inner sep=0] at (336,0) {\pl{B}};
+\end{tikzpicture}
+\end{document}
