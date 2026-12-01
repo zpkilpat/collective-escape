@@ -170,27 +170,6 @@ top does not align across files.
 
 ---
 
-## Known inconsistencies
-
-Left in deliberately, documented rather than fixed, because changing them
-risks moving panels that currently reproduce.
-
-- **Two style systems.** `paper_style`/`apply_axes`/`export_panel` for the
-  script-style figures; an inline `P` struct for the function-style ones.
-- **Two fixed-point iterations.** `solve_lambda_fixedpoint` (dyad, used by
-  `make_fig2`) and `solve_bayes` (N-agent). They agree to about 0.3%; the
-  paper's numbers come from `solve_bayes`.
-- **Illustrative thresholds.** `make_fig1` runs panels B and C at
-  θ = 3.5678 and D at θ = 1, 2, 3; `make_fig2` panels A and B at θ = 1, 2, 3.
-  These are stated in the captions and no reported number is read off them.
-- **Discretization.** Panels are generated at `nt = 4000`. Halving the step
-  moves the N = 2 tail from 0.1636 to 0.1638 and leaves N = 100 unchanged, so
-  the shortfall against `L_inf` is quoted to one significant figure.
-- `make_fig4` takes `(csv, opts)` where `opts` may be an options struct or an
-  output-directory string; `make_figS4`–`S7` take `(csv, outdir)`.
-
----
-
 ## License
 
 MIT. See `LICENSE`.
