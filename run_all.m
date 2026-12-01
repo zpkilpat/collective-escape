@@ -48,7 +48,7 @@ fprintf('\n===== Fig 1 (schematic B, C, survival LLR D) =====\n'); run_script('m
 fprintf('\n===== Fig 2 (dyad) + Fig S2C =====\n');                 run_script('make_fig2');
 fprintf('\n===== Fig S1 (single-agent frontier) =====\n');         run_script('make_figS1');
 fprintf('\n===== Fig S3 (ceiling and hump) =====\n');              run_script('make_figS3');
-fprintf('\n===== Fig S4 (pooling-count robustness) =====\n');      out.figS4 = make_figS4(OUTDIR);
+fprintf('\n===== Fig S4 (pooling-count robustness) =====\n');      out.figS4 = make_figS4([], OUTDIR);
 
 %% ---- the N-agent solve, then everything that reads it ----------------
 % NOTE the anchor is defined twice: here from the observed statistic, and
@@ -80,10 +80,10 @@ else
     fprintf('\n===== Fig S6 =====\n');   out.figS6 = make_figS6(CSV, OUTDIR);
     if exist(XLSX,'file')
         fprintf('\n===== Fig S7 =====\n');
-        out.figS7 = make_figS7(CSV, XLSX, OUTDIR);
+        out.figS7 = make_figS7(CSV, struct('xlsx',XLSX,'outdir',OUTDIR));
     else
         warning('run_all:nos2', '%s not found -- Fig S7 panels B, C skipped.', XLSX);
-        out.figS7 = make_figS7(CSV, '', OUTDIR);
+        out.figS7 = make_figS7(CSV, struct('outdir',OUTDIR));
     end
 end
 

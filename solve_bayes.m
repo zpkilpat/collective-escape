@@ -14,6 +14,7 @@ function sol = solve_bayes(N, theta, opts)
 %     sol.Linf      closed-form ceiling for comparison
 %     sol.S1, sol.S0, sol.h1, sol.h0
 %     sol.Lsurv     log[S1/S0] <= 0, the survival log-likelihood ratio
+%     sol.tail      extrapolated plateau of Ltot (fit on t/theta in [3, 6.8])
 %
 %  Usage:  sol = solve_bayes(2, 3.602);
 %          sol = solve_bayes([2 5 10 20], 3.602);   % struct array
@@ -82,7 +83,8 @@ sol = struct('N',N,'theta',theta,'thetaN',theta,'t',t,'lam',lam, ...
              'Ltot',(N-1)*lam,'Linf',linf_ceiling(N), ...
              'S1',S1,'S0',S0,'h1',h1,'h0',h0, ...
              'Lsurv',log(max(S1,eps)./max(S0,eps)), ...
-             'iters',it,'resid',rel);
+             'iters',it,'resid',rel, ...
+             'tail',tailval(t, (N-1)*lam, theta));
 end
 
 function v = tailval(t, L, th)

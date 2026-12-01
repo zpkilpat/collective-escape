@@ -48,6 +48,9 @@
 %  statistically resolved and merely small. Draw order puts naive on top as a
 %  thick dashed underlay so the panel reads as agreement.
 %
+%  SOLVER. Panels D, E and F use solve_bayes(2, theta), the same N-agent fixed
+%  point behind the paper's numbers, resampled onto the dt grid used here.
+%
 %  ZPK 2026
 clear; close all;
 
@@ -79,9 +82,10 @@ alpha_dyad = linf_ceiling(2);
 
 if want('D') || want('E')
     fprintf('Fig 3: solving Bayesian dyad fixed point...\n');
-    [~, lambda, info] = solve_lambda_fixedpoint(2, theta1, dt, Tmax);
+    sol    = solve_bayes(2, theta1);
+    lambda = on_grid(sol, t);
     fprintf('  alpha_dyad = L_inf(2) = %.4f  (numerical tail %.4f)\n', ...
-            alpha_dyad, info.tail);
+            alpha_dyad, sol.tail);
     fprintf('  solve horizon %.2f (= %.2f theta); D to %.2f, E to %.2f\n', ...
             Tmax, Tmax/theta1, TSHOW, TSHOW_E);
 end
@@ -266,7 +270,8 @@ if USE_CACHE_F && exist(cacheF,'file')
     % older cache lacks it and is rejected, since the uncorrected q_MC is
     % biased low against the analytic naive curve it is plotted with.
     haveF = isfield(C,'theta_B') && isequal(C.theta_B, theta_B) && ...
-            isfield(C,'dt') && C.dt == dt && isfield(C,'bgk') && C.bgk;
+            isfield(C,'dt') && C.dt == dt && isfield(C,'bgk') && C.bgk && ...
+            isfield(C,'solver') && strcmp(C.solver,'solve_bayes');
     if haveF
         qB = C.qB;  TB = C.TB;
         fprintf('    loaded cached MC from %s\n', cacheF);
@@ -277,12 +282,12 @@ if ~haveF
     for j = 1:numel(theta_B)
         th  = theta_B(j);
         Tm  = 10*th;
-        [~, lamj] = solve_lambda_fixedpoint(2, th, dt, Tm, struct('tol',3e-4));
-        % Length comes FROM the solver. round(Tm/dt)+1 disagrees by one whenever
-        % 10*theta is not a whole number of dt steps, which no entry in the
-        % original theta_B triggered but theta_1 = 3.5678 does: 35.678/0.005 is
-        % 7135.6, so round gives 7137 against the solver's 7136 and
-        % survival_drift rejects the mismatch.
+        solj = solve_bayes(2, th, struct('tol',3e-4, 'quiet',true));
+        lamj = on_grid(solj, (0:dt:Tm)');
+        % Length comes FROM the grid actually built. round(Tm/dt)+1 disagrees by
+        % one whenever 10*theta is not a whole number of dt steps (theta_1 =
+        % 3.5678: 35.678/0.005 is 7135.6), and survival_drift rejects the
+        % mismatch.
         ntB = numel(lamj);
         S1j = max(survival_drift( 1, lamj, th, dt, ntB), 1e-12);
         S0j = max(survival_drift(-1, lamj, th, dt, ntB), 1e-12);
@@ -290,7 +295,8 @@ if ~haveF
         [qB(j), TB(j)] = bayes_dyad_mc(th, lamj, Jtj, dt, ntB, 4e4, 100+j);
         fprintf('    theta=%.2f: q_MC=%.3e  T2_MC=%.3f\n', th, qB(j), TB(j));
     end
-    bgk = true;  save(cacheF, 'qB', 'TB', 'theta_B', 'dt', 'bgk');
+    bgk = true;  solver = 'solve_bayes';
+    save(cacheF, 'qB', 'TB', 'theta_B', 'dt', 'bgk', 'solver');
 end
 
 % how far the MC circles sit from the naive curve, in units of MC error
@@ -342,6 +348,16 @@ export_panel(fF, 'fig2D', outdir);
 end
 
 fprintf('Fig 3 done (panels %s). alpha_dyad = L_inf(2) = %.4f\n', PANELS, alpha_dyad);
+
+%% ---- local: resample a solve_bayes solution onto a dt grid -------------
+function lam = on_grid(sol, tg)
+% solve_bayes works on its own nt-point grid with a horizon set by theta and N.
+% Resample onto the grid the survival and Monte Carlo code uses, holding the
+% plateau past the solve horizon and clamping at zero (the rectified solution).
+    lam = interp1(sol.t, sol.lam, tg, 'linear', 'extrap');
+    lam(tg > sol.t(end)) = sol.lam(end);
+    lam = max(lam, 0);
+end
 
 %% ---- local: naive dyad Monte Carlo (panels B, C) -----------------------
 function [qc, ct] = dyad_mc(theta, kappa, ntr, dtmc, Tmax)

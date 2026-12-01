@@ -1,4 +1,4 @@
-function out = make_figS6(csvfile, outdir)
+function out = make_figS6(csvfile, opts)
 %MAKE_FIGS6  Rate estimation, clustering, and what the intervals rest on.
 %
 %  A  response rate against shoal area for both event types, logistic fits
@@ -15,16 +15,15 @@ function out = make_figS6(csvfile, outdir)
 %     Note the coincidence: there are 26 flyby-carrying clusters AND 26
 %     flyby responses out of 81. Unrelated quantities, same number.
 %
-%  Usage:  out = make_figS6('sciadv_adt8600_data_s1.csv', 'output');
+%  Usage:  out = make_figS6('sciadv_adt8600_data_s1.csv', 'output');  % or an opts struct
 %
 %  ZPK 2026
 
 if nargin < 1 || isempty(csvfile), csvfile = 'sciadv_adt8600_data_s1.csv'; end
-if nargin < 2 || isempty(outdir),  outdir  = 'output'; end
-P.outdir = outdir;
-P.LW = 3.5;  P.FSZ = 26;  P.FIG = [22 19];
-P.green = [0.20 0.55 0.32];  P.blue = [0.08 0.24 0.48];
-P.grey  = [0.45 0.45 0.45];
+if nargin < 2, opts = struct; end
+opts = figopts(opts);
+P.outdir = opts.outdir;
+P = paper_style('empirical', P);
 P.B = 4000;
 % SAME seed as make_fig4's bootstrap_joint and make_figS5 (opts.seed =
 % 20260811). boot(...,true) below is structurally identical to that routine --
@@ -231,13 +230,7 @@ function p = normcdf_local(z), p = 0.5*(1+erf(z/sqrt(2))); end
 
 
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
 
 function assert_key(D)

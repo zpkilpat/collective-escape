@@ -1,4 +1,4 @@
-function out = make_figS7(csvfile, xlsfile, outdir)
+function out = make_figS7(csvfile, opts, varargin)
 %MAKE_FIGS7  Area scaling and shoal density: what Data S2 does and does not
 %            license.
 %
@@ -16,17 +16,24 @@ function out = make_figS7(csvfile, xlsfile, outdir)
 %     file by two orders of magnitude, so Ntags is a tracked subset.
 %
 %  Usage:  out = make_figS7('sciadv_adt8600_data_s1.csv', ...
-%                           'sciadv_adt8600_data_s2.xlsx', 'output');
+%                  struct('xlsx','sciadv_adt8600_data_s2.xlsx','outdir','output'));
+%  The legacy form make_figS7(csv, xlsx, outdir) still works.
 %
 %  ZPK 2026
 
 if nargin < 1 || isempty(csvfile), csvfile = 'sciadv_adt8600_data_s1.csv';  end
-if nargin < 2 || isempty(xlsfile), xlsfile = 'sciadv_adt8600_data_s2.xlsx'; end
-if nargin < 3 || isempty(outdir),  outdir  = 'output'; end
-P.outdir = outdir;
-P.LW = 3.5;  P.FSZ = 26;  P.FIG = [22 19];
-P.green = [0.20 0.55 0.32];  P.blue = [0.08 0.24 0.48];
-P.grey  = [0.45 0.45 0.45];  P.est  = [0.35 0.10 0.55];
+if nargin < 2, opts = struct; end
+if ~isempty(varargin)        % legacy make_figS7(csv, xlsx, outdir)
+    xlsfile = opts;  opts = varargin{1};
+    if isempty(xlsfile), clear xlsfile; end
+end
+opts = figopts(opts);
+if ~exist('xlsfile','var')
+    if isfield(opts,'xlsx') && ~isempty(opts.xlsx), xlsfile = opts.xlsx;
+    else, xlsfile = 'sciadv_adt8600_data_s2.xlsx'; end
+end
+P.outdir = opts.outdir;
+P = paper_style('empirical', P);
 P.B = 4000;
 % Mhat is derived from the loaded latencies rather than from a hardcoded 3.93,
 % so this panel cannot drift from the data the rest of the paper fits.
@@ -178,13 +185,7 @@ end
 
 %% ============================ helpers ==================================
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
 
 function assert_key(D)

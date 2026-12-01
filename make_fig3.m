@@ -65,10 +65,9 @@ P.theta1 = -log(P.q1_obs);               % 3.5677, the K = 1 anchor
 P.K_obs  = 7;
 P.alpha_hat = 0.9489;                    % from make_fig4, for report_scaling
 P.outdir = outdir;
-P.LW     = 3.5;  P.FSZ = 26;  P.FIG = [17.4 15.0];   % main-text panels A, D: 0.79 of 22 x 19, placed at 0.72 in the composite so type prints ~7 pt, as Fig. 4
+P = paper_style('empirical', P);
+P.FIG  = [17.4 15.0];   % main-text panels A, D: 0.79 of 22 x 19, placed at 0.72 in the composite so type prints ~7 pt, as Fig. 4
 P.FIGC = [22 19];      % SI Fig. S9A (panel C), at the standard SI panel size
-P.greens = [0.75 0.90 0.78; 0.55 0.80 0.60; 0.36 0.68 0.44;
-            0.20 0.55 0.32; 0.10 0.42 0.24; 0.03 0.28 0.15];
 P.blues  = [0.72 0.86 0.94; 0.35 0.60 0.82; 0.08 0.24 0.48];
 
 fprintf(['\n  q_N = %.4f (shoal) -> q_1 = %.4f (per unit) at Mhat = %.2f\n' ...
@@ -356,13 +355,7 @@ end
 
 %% ============================ helpers ===================================
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
 
 function f = igd(t, mu, th)

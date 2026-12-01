@@ -115,7 +115,6 @@ re-run in this layout, so treat paths as the first thing to check.
 |---|---|
 | `fpt_moving.m` | Durbin–Buonocore Volterra sweep, moving boundary |
 | `solve_bayes.m` | damped fixed point for `lambda^(N)`, N-agent |
-| `solve_lambda_fixedpoint.m` | dyad fixed point used by `make_fig2` |
 | `survival_drift.m` | survival under a time-varying drift |
 | `ddm_ig.m` | inverse-Gaussian first-passage density, survival, hazard |
 | `dyad_cascade_analytic.m` | closed-form cascade integrals G and C |
@@ -133,10 +132,11 @@ re-run in this layout, so treat paths as the first thing to check.
 | `linf_ceiling.m` | closed-form `L_inf(N)` |
 | `igrnd.m` | inverse-Gaussian sampler (Michael–Schucany–Haas) |
 | `wilson.m` | Wilson score interval |
+| `figopts.m` | normalises the `opts` argument (struct or output directory) of `make_fig4`, `make_figS4`–`S7` |
 
 ### Style
 
-`paper_style.m`, `apply_axes.m`, `export_panel.m`.
+`paper_style.m` holds every figure's sizes, line widths and colours, with a `'script'` profile (Figs. 1–2) and an `'empirical'` profile (the data and supplement figures). `apply_axes.m` and `export_panel.m` are the shared axis and export helpers.
 
 ---
 

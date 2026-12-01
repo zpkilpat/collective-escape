@@ -1,4 +1,4 @@
-function out = make_figS4(outdir)
+function out = make_figS4(csvfile, opts)
 %MAKE_FIGS4  Robustness of the pooling count $\hat M$.
 %
 %  Three standalone panels, fully self-contained (no data file needed).
@@ -27,16 +27,23 @@ function out = make_figS4(outdir)
 %  correlation sweep stops at c = 0.45, the last point where Mhat stays
 %  inside the calibrated range.
 %
-%  Usage:  out = make_figS4('output');
+%  Usage:  out = make_figS4([], 'output');
+%          out = make_figS4([], struct('outdir','output'));
+%  The first argument is unused (no data file is read) and exists so the
+%  signature matches make_fig4 and make_figS5--S7. The legacy form
+%  make_figS4('output') still works.
 %
 %  ZPK 2026
 
-if nargin < 1 || isempty(outdir), outdir = 'output'; end
-P.outdir = outdir;
-P.LW = 3.5;  P.FSZ = 26;  P.FIG = [22 19];
-P.greens = [0.75 0.90 0.78; 0.55 0.80 0.60; 0.36 0.68 0.44;
-            0.20 0.55 0.32; 0.10 0.42 0.24; 0.03 0.28 0.15];
-P.blue   = [0.08 0.24 0.48];
+if nargin < 2 && nargin >= 1 && (ischar(csvfile) || isstring(csvfile)) && ...
+        ~endsWith(char(csvfile), '.csv')
+    opts = csvfile;          % legacy make_figS4(outdir)
+elseif nargin < 2
+    opts = struct;
+end
+opts = figopts(opts);
+P.outdir = opts.outdir;
+P = paper_style('empirical', P);
 P.nsamp    = 2e5;
 P.Mmle_max = 300;                               % likelihood search ceiling
 P.stat_obs = 3.93;                              % lambda/Tbar in the molly data
@@ -248,12 +255,6 @@ q = x(lo) + (h - lo).*(x(hi) - x(lo));
 end
 
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
 

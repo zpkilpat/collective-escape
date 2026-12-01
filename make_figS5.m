@@ -1,4 +1,4 @@
-function out = make_figS5(csvfile, outdir)
+function out = make_figS5(csvfile, opts)
 %MAKE_FIGS5  The over-discounting gap does not depend on the attended count.
 %
 %  This is the panel retired from the main empirical figure, which belongs
@@ -14,18 +14,16 @@ function out = make_figS5(csvfile, outdir)
 %     coefficient of variation at fixed mean, showing the gap WIDENS by
 %     concavity rather than closing
 %
-%  Usage:  out = make_figS5('sciadv_adt8600_data_s1.csv', 'output');
+%  Usage:  out = make_figS5('sciadv_adt8600_data_s1.csv', 'output');  % or an opts struct
 %
 %  ZPK 2026
 
 if nargin < 1 || isempty(csvfile), csvfile = 'sciadv_adt8600_data_s1.csv'; end
-if nargin < 2 || isempty(outdir),  outdir  = 'output'; end
-P.outdir = outdir;
-P.LW = 3.5;  P.FSZ = 26;  P.FIG = [22 19];
-P.est  = [0.35 0.10 0.55];
+if nargin < 2, opts = struct; end
+opts = figopts(opts);
+P.outdir = opts.outdir;
+P = paper_style('empirical', P);
 P.grey = [0.30 0.30 0.30];
-P.greens = [0.75 0.90 0.78; 0.55 0.80 0.60; 0.36 0.68 0.44;
-            0.20 0.55 0.32; 0.10 0.42 0.24; 0.03 0.28 0.15];
 P.B    = 4000;
 % SAME seed and replicate count as make_fig4's bootstrap_joint (opts.seed =
 % 20260811, opts.nboot = 4000), so the Mhat interval quoted in the main text
@@ -269,13 +267,7 @@ end
 
 
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
 
 function assert_key(D)

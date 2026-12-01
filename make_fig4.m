@@ -490,30 +490,24 @@ text(ax, x, y, str, 'Color', col, 'FontSize', opts.fs + dfs, ...
 end
 
 function finish(f, opts, name)
-%FINISH  export both formats into opts.outdir, as make_fig4's export().
-if exist(opts.outdir,'dir')
-    exportgraphics(f, fullfile(opts.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(opts.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', opts.outdir, name);
-end
+%FINISH  export both formats into opts.outdir (400 dpi PNG).
+export_panel(f, name, opts.outdir, 400);
 end
 
 function opts = defaults(opts)
-% Second argument is an options STRUCT here but an output DIRECTORY string in
-% make_figS3--S7. Accept either, so make_fig4(csv,'output') does the obvious
-% thing rather than erroring in fieldnames().
-if ischar(opts) || isstring(opts), opts = struct('outdir', char(opts)); end
+% Second argument may be an options struct or an output-directory string, as
+% in make_figS4--S7 (see figopts).
+opts = figopts(opts);
+st = paper_style('empirical');
 d = struct( ...
-    'FIG', [22 19], ...                         % centimetres, as make_fig4
-    'fs', 26, 'LW', 3.5, 'axLW', 2.0, ...       % P.FSZ, P.LW
+    'FIG', st.FIG, ...                          % centimetres
+    'fs', st.FSZ, 'LW', st.LW, 'axLW', st.axLW, ...
     'letters', false, ...                       % panel letters added in assembly
     'nboot', 4000, 'seed', 20260811, ...
     'Mmax', 40, ...
-    'colAttack', [0.20 0.55 0.32], ...          % P.greens(4,:)
-    'colFlyby',  [0.08 0.24 0.48], ...          % P.blues(3,:)
-    'colHist',   [0.75 0.90 0.78], ...          % P.greens(1,:)
+    'colAttack', st.green, ...
+    'colFlyby',  st.blue, ...
+    'colHist',   st.greens(1,:), ...
     'colOpt',    [0.30 0.30 0.30], ...   % theory: achromatic
     'colEst',    [0.35 0.10 0.55], ...
     'colGap',    [0.35 0.10 0.55], ...   % excess, tinted to match colEst

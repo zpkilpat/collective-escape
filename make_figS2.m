@@ -54,12 +54,9 @@ if nargin < 1 || isempty(bayes)
 end
 
 P.outdir = outdir;
-P.LW  = 3.5;   P.FSZ = 26;   P.FIG = [22 19];
+P = paper_style('empirical', P);
 P.xmax = 8;                 % plotted window in rescaled time
 P.Sfloor = 1e-8;            % below this the H=1 hazard is at quadrature noise
-P.greens = [0.75 0.90 0.78; 0.55 0.80 0.60; 0.36 0.68 0.44;
-            0.20 0.55 0.32; 0.10 0.42 0.24; 0.03 0.28 0.15];
-P.grey = [0.45 0.45 0.45];
 
 fprintf('  run at N ='); fprintf(' %d', [bayes.N]); fprintf('\n');
 out.A = panelA(bayes, P);
@@ -167,11 +164,5 @@ end
 function p = ncdf(z), p = 0.5*(1+erf(z/sqrt(2))); end
 
 function export(f, name, P)
-if exist(P.outdir,'dir')
-    exportgraphics(f, fullfile(P.outdir,[name '.pdf']), 'ContentType','vector');
-    exportgraphics(f, fullfile(P.outdir,[name '.png']), 'Resolution',400);
-    fprintf('           wrote %s.pdf / .png\n', name);
-else
-    fprintf('           outdir "%s" not found -- %s not exported\n', P.outdir, name);
-end
+export_panel(f, name, P.outdir, 400);
 end
